@@ -61,7 +61,7 @@ No AI-generated data, TrailPeak data or in-class SQL was used.
 2. **Install Python 3.11+** from <https://www.python.org/downloads/> and tick *Add python.exe to PATH*.
 3. **Clone the repo and install the packages:**
    ```bat
-   git clone https://github.com/<your-account>/advdb-activity4-8.git
+   git clone https://github.com/Temple-Smith/advdb-activity4-8.git
    cd advdb-activity4-8
    python -m venv .venv
    .venv\Scripts\activate

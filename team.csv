@@ -1,0 +1,5 @@
+name,role,tasks
+Drew Temple-Smith,ETL & dashboards lead,"Generated the team 8 data, wrote etl/etl.py and the transformation log, built the Plotly dashboards, set up the GitHub repository and README"
+Brayden Nickel,Schema reviewer,"Reviewed the star schema (sql/01_schema.sql and the diagram) and the final report"
+Kyle Castillo,Dashboard reviewer,"Reviewed the three dashboards and their insights, and the final report"
+Ethan Pelletier,Cloud & security reviewer,"Reviewed the cloud deployment and security sections (sql/03_security.sql) and the final report"
