@@ -1,0 +1,82 @@
+// Star schema diagram for advdb-activity4-8. Render: dot -Tpng -Gdpi=200 docs/schema_diagram.dot -o docs/schema_diagram.png
+digraph star {
+	graph [rankdir=LR, splines=true, nodesep=0.5, ranksep=1.1, bgcolor="white", fontname="Helvetica",
+	       label="Prairie Pantry Grocers data warehouse: star schema (dw)\nPK = primary key · FK = foreign key · grey = derived in ETL",
+	       labelloc=t, fontsize=16];
+	node  [shape=plain, fontname="Helvetica", fontsize=11];
+	edge  [color="#666666", arrowhead=crow, arrowtail=tee, dir=both, penwidth=1.3];
+
+	dim_date [label=<
+	<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#257de0">
+	<tr><td bgcolor="#257de0" colspan="2"><font color="white"><b>dim_date</b></font></td></tr>
+	<tr><td align="left"><b>PK</b></td><td align="left"><b>date_key</b> INT (YYYYMMDD)</td></tr>
+	<tr><td></td><td align="left">full_date DATE</td></tr>
+	<tr><td></td><td align="left">day_of_week, day_name, is_weekend</td></tr>
+	<tr><td></td><td align="left">week_start, week_of_period</td></tr>
+	<tr><td></td><td align="left">month_num, month_name, quarter, year</td></tr>
+	</table>>];
+
+	dim_store [label=<
+	<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#257de0">
+	<tr><td bgcolor="#257de0" colspan="2"><font color="white"><b>dim_store</b></font></td></tr>
+	<tr><td align="left"><b>PK</b></td><td align="left"><b>store_key</b> SERIAL</td></tr>
+	<tr><td></td><td align="left">store_code (natural key, UNIQUE)</td></tr>
+	<tr><td></td><td align="left">store_name</td></tr>
+	<tr><td></td><td align="left">region</td></tr>
+	</table>>];
+
+	dim_product [label=<
+	<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#257de0">
+	<tr><td bgcolor="#257de0" colspan="2"><font color="white"><b>dim_product</b></font></td></tr>
+	<tr><td align="left"><b>PK</b></td><td align="left"><b>product_key</b> SERIAL</td></tr>
+	<tr><td></td><td align="left">product_code (natural key, UNIQUE)</td></tr>
+	<tr><td></td><td align="left">product_name, category, supplier</td></tr>
+	<tr><td></td><td align="left">unit_cost, list_price</td></tr>
+	<tr><td></td><td align="left"><font color="#777777">margin_pct</font></td></tr>
+	</table>>];
+
+	dim_customer [label=<
+	<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#257de0">
+	<tr><td bgcolor="#257de0" colspan="2"><font color="white"><b>dim_customer</b></font></td></tr>
+	<tr><td align="left"><b>PK</b></td><td align="left"><b>customer_key</b> SERIAL</td></tr>
+	<tr><td></td><td align="left">customer_id (natural key, UNIQUE)</td></tr>
+	<tr><td></td><td align="left">first_name, last_name</td></tr>
+	<tr><td></td><td align="left">city, loyalty_tier, joined_date</td></tr>
+	<tr><td></td><td align="left"><font color="#777777">tenure_days, tenure_band</font></td></tr>
+	</table>>];
+
+	fact_sales [label=<
+	<table border="2" cellborder="0" cellspacing="0" cellpadding="4" color="#f47230">
+	<tr><td bgcolor="#f47230" colspan="2"><font color="white"><b>fact_sales</b><br/>grain: one receipt line</font></td></tr>
+	<tr><td align="left"><b>PK</b></td><td align="left"><b>sale_line_id</b></td></tr>
+	<tr><td align="left">FK</td><td align="left">date_key → dim_date</td></tr>
+	<tr><td align="left">FK</td><td align="left">store_key → dim_store</td></tr>
+	<tr><td align="left">FK</td><td align="left">product_key → dim_product</td></tr>
+	<tr><td align="left">FK</td><td align="left">customer_key → dim_customer</td></tr>
+	<tr><td></td><td align="left">receipt_no (degenerate dim)</td></tr>
+	<tr><td></td><td align="left">quantity, unit_price, unit_cost</td></tr>
+	<tr><td></td><td align="left"><font color="#777777">sales_amount, cost_amount,<br align="left"/>gross_margin, is_return</font></td></tr>
+	</table>>];
+
+	fact_inventory_snapshot [label=<
+	<table border="2" cellborder="0" cellspacing="0" cellpadding="4" color="#f47230">
+	<tr><td bgcolor="#f47230" colspan="2"><font color="white"><b>fact_inventory_snapshot</b><br/>grain: product × store × Monday</font></td></tr>
+	<tr><td align="left"><b>PK, FK</b></td><td align="left"><b>date_key</b> → dim_date</td></tr>
+	<tr><td align="left"><b>PK, FK</b></td><td align="left"><b>store_key</b> → dim_store</td></tr>
+	<tr><td align="left"><b>PK, FK</b></td><td align="left"><b>product_key</b> → dim_product</td></tr>
+	<tr><td></td><td align="left">on_hand, reorder_point, units_restocked</td></tr>
+	<tr><td></td><td align="left"><font color="#777777">below_reorder, is_stockout,<br align="left"/>restock_event</font></td></tr>
+	</table>>];
+
+	{rank=same; dim_customer; dim_date;}
+	{rank=same; fact_sales; fact_inventory_snapshot;}
+	{rank=same; dim_store; dim_product;}
+
+	dim_customer -> fact_sales;
+	dim_date -> fact_sales;
+	dim_date -> fact_inventory_snapshot;
+	fact_sales -> dim_store [dir=both, arrowhead=tee, arrowtail=crow];
+	fact_sales -> dim_product [dir=both, arrowhead=tee, arrowtail=crow];
+	fact_inventory_snapshot -> dim_store [dir=both, arrowhead=tee, arrowtail=crow];
+	fact_inventory_snapshot -> dim_product [dir=both, arrowhead=tee, arrowtail=crow];
+}
